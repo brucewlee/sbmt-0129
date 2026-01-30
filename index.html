@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penn Degree Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #e8e8e8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .phoneFrame {
+            width: 375px;
+            height: 812px;
+            background: #ffffff;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #011F5B;
+            padding: 20px 16px 18px;
+            color: #fff;
+        }
+
+        .student-name {
+            font-size: 1.35em;
+            font-weight: 600;
+        }
+
+        .majorLabel {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            margin-top: 12px;
+            gap: 10px;
+        }
+
+        .progressBar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progressFill {
+            width: 65%;
+            height: 100%;
+            background: #990000;
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .content {
+            padding: 14px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 18px;
+        }
+
+        .sectionTitle {
+            font-size: 14px;
+            font-weight: 700;
+            color: #011F5B;
+            padding: 8px 10px;
+            background: #f4f4f4;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .fixedRow {
+            display: flex;
+            align-items: center;
+            padding: 10px 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .fixedRow:last-child {
+           border-bottom: none;
+        }
+
+        .cCode {
+            font-size: 11px;
+            font-weight: 700;
+            color: #011F5B;
+            width: 62px;
+        }
+
+        .cName {
+            flex: 1;
+            font-size: 12px;
+            color: #444;
+        }
+
+        .statusPill {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .done {
+            color: #2e7d32;
+        }
+
+        .done::before {
+            content: "✓ ";
+        }
+
+        .inProg {
+            color: #e65100;
+        }
+
+        .inProg::before {
+            content: "● ";
+            font-size: 8px;
+            vertical-align: middle;
+        }
+
+        .seats {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .noSeats {
+            color: #999;
+            font-style: italic;
+        }
+
+        .fullClass {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .flexCard {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .flexHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        .flexTitle {
+            font-weight: 600;
+            font-size: 13px;
+            color: #011F5B;
+        }
+
+        .flexSub {
+            font-size: 11px;
+            color: #777;
+            margin-top: 2px;
+        }
+
+        .chevron {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .flexExpanded {
+            border-left: 3px solid #011F5B;
+        }
+
+        .optionsList {
+            padding: 0 12px 12px 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .optionRow {
+           display: flex;
+            align-items: center;
+            padding: 9px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .optionRow:last-child {
+            border-bottom: none;
+        }
+
+        .optCode {
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+            width: 65px;
+        }
+
+        .optName {
+            flex: 1;
+            font-size: 11px;
+            color: #555;
+        }
+
+        .preview-info {
+            font-size: 11px;
+            color: #2e7d32;
+            margin-left: auto;
+        }
+
+        .completedInline {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .checkBadge {
+            color: #2e7d32;
+            font-size: 12px;
+        }
+
+        .completedCourse {
+            font-size: 11px;
+            color: #2e7d32;
+            font-weight: 500;
+        }
+
+        .electivesGrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .electiveSlot {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .slotFilled {
+            background: #f8fff8;
+            border-color: #c8e6c9;
+        }
+
+        .slotFilled .slotCode {
+            font-size: 11px;
+            font-weight: 600;
+            color: #011F5B;
+        }
+
+        .slotFilled .slotName {
+            font-size: 10px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .slotFilled .slotCheck {
+            color: #2e7d32;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .slotEmpty {
+            border: 2px dashed #ddd;
+            background: #fafafa;
+            color: #aaa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .addIcon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .addText {
+            font-size: 11px;
+        }
+
+        .sectionNote {
+            font-size: 11px;
+            color: #666;
+            font-weight: 400;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phoneFrame">
+        <div class="header">
+            <div class="student-name">Amara Okonkwo</div>
+            <div class="majorLabel">Computer Science BSE</div>
+            <div class="progress-row">
+                <div class="progressBar"><div class="progressFill"></div></div>
+                <span class="progress-text">24/37 CU</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="sectionTitle">Core Engineering</div>
+                <div class="fixedRow">
+                    <span class="cCode">CIS 1100</span>
+                    <span class="cName">Intro to Programming</span>
+                    <span class="statusPill done">Done</span>
+                </div>
+                <div class="fixedRow">
+                    <span class="cCode">CIS 1200</span>
+                    <span class="cName">Programming Languages I</span>
+                    <span class="statusPill done">Done</span>
+                </div>
+                <div class="fixedRow">
+                    <span class="cCode">CIS 1210</span>
+                    <span class="cName">Programming Languages II</span>
+                    <span class="statusPill done">Done</span>
+                </div>
+                <div class="fixedRow">
+                    <span class="cCode">CIS 2400</span>
+                    <span class="cName">Computer Systems</span>
+                    <span class="statusPill inProg">In Progress</span>
+                </div>
+                <div class="fixedRow">
+                    <span class="cCode">CIS 2620</span>
+                    <span class="cName">Automata and Complexity</span>
+                    <span class="statusPill seats">8 seats</span>
+                </div>
+                <div class="fixedRow">
+                    <span class="cCode">CIS 3200</span>
+                    <span class="cName">Intro to Algorithms</span>
+                    <span class="statusPill seats">12 seats</span>
+                </div>
+                <div class="fixedRow">
+                    <span class="cCode">CIS 4710</span>
+                    <span class="cName">Computer Organization</span>
+                    <span class="statusPill noSeats">not offered</span>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="sectionTitle">Math and Science</div>
+                <div class="fixedRow">
+                    <span class="cCode">MATH 1400</span>
+                    <span class="cName">Calculus I</span>
+                    <span class="statusPill done">Done</span>
+                </div>
+                <div class="fixedRow">
+                    <span class="cCode">MATH 1410</span>
+                    <span class="cName">Calculus II</span>
+                    <span class="statusPill done">Done</span>
+                </div>
+               <div class="fixedRow">
+                    <span class="cCode">CIS 1600</span>
+                    <span class="cName">Math Foundations</span>
+                    <span class="statusPill done">Done</span>
+                </div>
+
+                <div class="flexCard flexExpanded">
+                    <div class="flexHeader">
+                        <div>
+                            <div class="flexTitle">Probability Requirement</div>
+                            <div class="flexSub">1 of 3 options</div>
+                        </div>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="optionsList">
+                        <div class="optionRow">
+                            <span class="optCode">CIS 2610</span>
+                            <span class="optName">Discrete Probability</span>
+                            <span class="statusPill seats">8 seats</span>
+                        </div>
+                        <div class="optionRow">
+                            <span class="optCode">ESE 3010</span>
+                            <span class="optName">Engineering Probability</span>
+                            <span class="statusPill seats">3 seats</span>
+                        </div>
+                        <div class="optionRow">
+                            <span class="optCode">STAT 4300</span>
+                            <span class="optName">Probability</span>
+                            <span class="statusPill fullClass">Full</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="sectionTitle">Breadth Requirements</div>
+
+                <div class="flexCard">
+                    <div class="flexHeader">
+                        <div>
+                            <div class="flexTitle">Networking</div>
+                            <div class="flexSub">Pick 1 from 8 options</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <span class="preview-info">4 with open seats</span>
+                            <span class="chevron">›</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flexCard">
+                    <div class="flexHeader">
+                        <div>
+                            <div class="flexTitle">Databases</div>
+                            <div class="flexSub">Pick 1 from 6 options</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px">
+                            <span class="preview-info">3 with open seats</span>
+                            <span class="chevron">›</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flexCard">
+                    <div class="flexHeader">
+                        <div>
+                            <div class="flexTitle">Machine Learning/AI</div>
+                            <div class="flexSub">Pick 1 from 8 options</div>
+                        </div>
+                        <div class="completedInline">
+                            <span class="checkBadge">✓</span>
+                            <span class="completedCourse">CIS 4210</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="sectionTitle">CIS Electives<span class="sectionNote">4 required, 1 completed</span></div>
+                <div class="electivesGrid">
+                    <div class="electiveSlot slotFilled">
+                        <div class="slotCode">CIS 4190</div>
+                        <div class="slotName">Applied ML</div>
+                        <div class="slotCheck">✓</div>
+                    </div>
+                    <div class="electiveSlot slotEmpty">
+                        <div class="addIcon">+</div>
+                        <span class="addText">Add course</span>
+                    </div>
+                    <div class="electiveSlot slotEmpty">
+                        <div class="addIcon">+</div>
+                        <span class="addText">Add course</span>
+                    </div>
+                    <div class="electiveSlot slotEmpty">
+                        <div class="addIcon">+</div>
+                        <span class="addText">Add course</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
